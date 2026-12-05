@@ -6,6 +6,13 @@ app = marimo.App(width="medium")
 
 @app.cell
 def _():
+    import altair as alt
+
+    return (alt,)
+
+
+@app.cell
+def _():
     import marimo as mo
 
     return (mo,)
@@ -315,7 +322,6 @@ def _(body_type, brands, db, max_mileage, max_price, min_year):
             v.make,
             v.model,
             l.model_year
-        LIMIT 10
     """
 
     parameters = [
@@ -326,8 +332,10 @@ def _(body_type, brands, db, max_mileage, max_price, min_year):
         max_mileage, max_mileage
     ]
 
-    results = db.execute(query, parameters).fetchall()
-    return (results,)
+    all_results = db.execute(query, parameters).fetchall()
+
+    results = all_results[:10]
+    return all_results, query, results
 
 
 @app.cell
@@ -383,6 +391,321 @@ def _(car_table, mo):
         )
 
     match_display
+    return
+
+
+@app.cell
+def _(results):
+    chart_rows = []
+
+    for _make, _model, _year, _price, _miles in results:
+        chart_rows.append({
+            "Vehicle": f"{_year} {_make} {_model}",
+            "Price": _price,
+            "Mileage": _miles
+        })
+    return (chart_rows,)
+
+
+@app.cell
+def _(alt, chart_rows, mo):
+    mo.stop(len(chart_rows) == 0)
+
+    chart = alt.Chart(
+        alt.Data(values=chart_rows)
+    ).mark_circle(
+        size=130,
+        color="#087E83",
+        opacity=0.8
+    ).encode(
+        x=alt.X(
+            "Mileage:Q",
+            title="Average mileage (miles)",
+            scale=alt.Scale(zero=False),
+            axis=alt.Axis(format=",.0f")
+        ),
+        y=alt.Y(
+            "Price:Q",
+            title="Average asking price",
+            scale=alt.Scale(zero=False),
+            axis=alt.Axis(format="$,.0f")
+        ),
+        tooltip=[
+            alt.Tooltip("Vehicle:N", title="Vehicle"),
+            alt.Tooltip("Price:Q", title="Average Price", format="$,.0f"),
+            alt.Tooltip("Mileage:Q", title="Average Mileage", format=",.0f")
+        ]
+    ).properties(
+        title="Price vs. Mileage",
+        height=320,
+        width="container"
+    )
+
+    chart
+    return
+
+
+@app.cell
+def _(max_price, mo):
+    mo.stop(max_price is None)
+
+    mo.md("""
+    ## What If You Increase Your Budget?
+
+    Explore additional models and model years you could
+    consider with a higher budget, while keeping your
+    other preferences unchanged.
+    """)
+    return
+
+
+@app.cell
+def _(max_price, mo):
+    mo.stop(max_price is None)
+
+    extra_budget = mo.ui.slider(
+        start=1000,
+        stop=10000,
+        step=1000,
+        value=5000,
+        label="Additional budget ($)",
+        show_value=True
+    )
+
+    extra_budget
+    return (extra_budget,)
+
+
+@app.cell
+def _(
+    body_type,
+    brands,
+    db,
+    extra_budget,
+    max_mileage,
+    max_price,
+    min_year,
+    query,
+):
+    new_budget = max_price + extra_budget.value
+
+    new_parameters = [
+        brands, brands,
+        body_type, body_type,
+        min_year, min_year,
+        new_budget, new_budget,
+        max_mileage, max_mileage
+    ]
+
+    new_results = db.execute(
+        query,
+        new_parameters
+    ).fetchall()
+    return new_budget, new_results
+
+
+@app.cell
+def _(all_results, new_results):
+    original_models = set()
+
+    for _row in all_results:
+        original_models.add(_row[:3])
+
+    additional_cars = []
+
+    for _row in new_results:
+        if _row[:3] not in original_models:
+            additional_cars.append({
+                "Make": _row[0],
+                "Model": _row[1],
+                "Year": _row[2],
+                "Avg. Asking Price": _row[3],
+                "Avg. Mileage": _row[4]
+            })
+    return (additional_cars,)
+
+
+@app.cell
+def _(
+    additional_cars,
+    all_results,
+    extra_budget,
+    max_price,
+    mo,
+    new_budget,
+    new_results,
+):
+    mo.md(f"""
+    ### Budget Comparison
+
+    | | Original Budget | Increased Budget |
+    |---|---:|---:|
+    | Budget | ${max_price:,} | ${new_budget:,} |
+    | Matching model-year options | {len(all_results)} | {len(new_results)} |
+
+    **{len(additional_cars)} additional model-year options**
+    become available with an extra ${extra_budget.value:,}.
+    """)
+    return
+
+
+@app.cell
+def _(additional_cars, mo):
+    if len(additional_cars) == 0:
+        additional_display = mo.md("""
+        No additional models were found within this budget increase.
+        """)
+    else:
+        additional_display = mo.ui.table(
+            additional_cars,
+            selection=None,
+            pagination=True,
+            page_size=10,
+            show_column_summaries=False,
+            show_data_types=False,
+            show_search=False,
+            show_download=False,
+            format_mapping={
+                "Year": "{:.0f}".format,
+                "Avg. Asking Price": "${:,.0f}".format,
+                "Avg. Mileage": "{:,.0f}".format
+            }
+        )
+
+    additional_display
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## How I Know These Numbers Are Right
+
+    To verify the accuracy of AutoMatch, I independently
+    calculated the average asking price of a 2021 BMW 330
+    sedan priced at $35,000 or less using SQL and a Python loop.
+    """)
+    return
+
+
+@app.cell
+def _(db):
+    verification_sql = """
+        SELECT
+            COUNT(*) AS total_records,
+            ROUND(AVG(l.price)) AS average_price
+        FROM listings AS l
+        JOIN vehicle_models AS v
+            ON l.model_id = v.model_id
+        WHERE v.make = ?
+            AND v.model = ?
+            AND l.model_year = ?
+            AND l.body_type = ?
+            AND l.price <= ?
+    """
+
+    verification_parameters = [
+        "BMW", "330", 2021, "Sedan", 35000
+    ]
+
+    sql_check = db.execute(
+        verification_sql,
+        verification_parameters
+    ).fetchone()
+
+    sql_count = sql_check[0]
+    sql_average = sql_check[1]
+    return sql_average, sql_count
+
+
+@app.cell
+def _(Path, db):
+    verification_file = Path("db/data/used_cars.parquet")
+
+    verification_data = db.read_parquet(
+        str(verification_file)
+    ).filter(
+        "make = 'BMW'"
+    ).select(
+        "model, model_year, body_type, price"
+    ).fetchall()
+
+    python_total = 0
+    python_count = 0
+
+    for _model, _year, _body, _price in verification_data:
+        if (
+            _model == "330"
+            and _year == 2021
+            and _body == "Sedan"
+            and _price <= 35000
+        ):
+            python_total += _price
+            python_count += 1
+
+    python_average = round(python_total / python_count)
+    return python_average, python_count
+
+
+@app.cell
+def _(mo, python_average, python_count, sql_average, sql_count):
+    if sql_average == python_average and sql_count == python_count:
+        verification_status = "Passed"
+    else:
+        verification_status = "Failed"
+
+    mo.md(f"""
+    ### Verification Results
+
+    | Calculation Method | Records | Average Asking Price |
+    |---|---:|---:|
+    | SQL | {sql_count:,} | ${sql_average:,.0f} |
+    | Python Loop | {python_count:,} | ${python_average:,.0f} |
+
+    **Verification Status: {verification_status}**
+
+    Both methods use the same vehicle criteria and budget.
+    """)
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _():
     return
 
 
