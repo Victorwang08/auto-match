@@ -20,3 +20,24 @@ AutoMatch is currently under development. Once the app is available, enter your 
 AutoMatch will suggest matching models and years, with average asking prices and mileage, presented in a table and comparison chart.
 
 The results will give you an idea about what car you should consider and offer a more specific direction for your market research.
+
+
+
+## The verification question
+
+The AI-generated SQL query originally used LIMIT 10 to
+display the ten most affordable matching model-year
+combinations. When I added the budget comparison feature,
+I realized that comparing only those ten results could
+produce misleading conclusions.
+
+I removed LIMIT 10 from the SQL query and kept the full
+results for comparison. I then used Python slicing to
+display only the first ten results in the main table.
+
+For BMW sedans from 2021 or newer, a $35,000 budget
+returned 42 model-year combinations, while a $40,000
+budget returned 53. Comparing only the first ten results
+identified one apparent addition, while comparing the
+complete results identified 11 genuinely additional
+options.

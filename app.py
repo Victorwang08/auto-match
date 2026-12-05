@@ -39,7 +39,7 @@ def _():
     import json
     from dotenv import load_dotenv
 
-    load_dotenv()
+    _env_loaded = load_dotenv()
     return anthropic, json, os
 
 
@@ -68,14 +68,18 @@ def _(Path, duckdb):
 def _(mo):
     mo.md("""
     # AutoMatch
+    ### Discover which used cars fit your budget.
 
-    ### Find a used car that fits your needs.
+    Describe your ideal car in your own words. AutoMatch
+    compares real used-car market data to help you identify
+    suitable makes, models, and model years.
 
-    Describe what you're looking for in your own words.
-    Include any preferences you have, such as your budget,
-    preferred brands, body type, model year, or mileage.
+    **Try something like:**
 
-    Leave out anything you don't have a preference about.
+    *I'm looking for a Toyota or Honda SUV under $25,000,
+    from 2020 or newer, with fewer than 60,000 miles.*
+
+    You can leave out any preferences you don't have.
     """)
     return
 
@@ -354,14 +358,23 @@ def _(results):
 
 
 @app.cell
-def _(mo):
-    mo.md("""
+def _(all_results, mo, results):
+    mo.md(f"""
     ## Your Car Matches
 
-    Compare models and model years that match your preferences.
+    We found **{len(all_results):,} matching model-year options**.
 
-    Average asking prices and mileage are based on matching
-    used-car listings collected in October 2026.
+    Showing the {len(results)} most affordable matches,
+    ranked by average asking price.
+
+    Prices and mileage are calculated from listings
+    that meet your search criteria.
+
+    *Source: Cars.com listing data via
+    [KTHESAT](https://huggingface.co/datasets/KTHESAT/usa-used-car-market-cars-com),
+    collected on October 17, 2026.
+    Results are for market research and do not represent
+    current vehicle availability.*
     """)
     return
 
@@ -385,9 +398,10 @@ def _(car_table, mo):
             show_search=False,
             show_download=False,
             format_mapping={
-                "Avg. Asking Price": "${:,.0f}".format,
-                "Avg. Mileage": "{:,.0f}".format
-            }
+        "Year": "{:.0f}".format,
+        "Avg. Asking Price": "${:,.0f}".format,
+        "Avg. Mileage": "{:,.0f}".format
+    }
         )
 
     match_display
@@ -582,14 +596,7 @@ def _():
 
 
 @app.cell
-def _(mo):
-    mo.md("""
-    ## How I Know These Numbers Are Right
-
-    To verify the accuracy of AutoMatch, I independently
-    calculated the average asking price of a 2021 BMW 330
-    sedan priced at $35,000 or less using SQL and a Python loop.
-    """)
+def _():
     return
 
 
@@ -659,18 +666,27 @@ def _(mo, python_average, python_count, sql_average, sql_count):
     else:
         verification_status = "Failed"
 
-    mo.md(f"""
-    ### Verification Results
+    verification_details = mo.md(f"""
+    ### Independent Calculation Check
 
-    | Calculation Method | Records | Average Asking Price |
+    To verify the accuracy of AutoMatch, I independently
+    calculated the average asking price of a 2021 BMW 330
+    sedan priced at $35,000 or less.
+
+    | Method | Records | Average Asking Price |
     |---|---:|---:|
     | SQL | {sql_count:,} | ${sql_average:,.0f} |
     | Python Loop | {python_count:,} | ${python_average:,.0f} |
 
     **Verification Status: {verification_status}**
 
-    Both methods use the same vehicle criteria and budget.
+    The Python calculation reads the cleaned dataset directly
+    and independently calculates the average using a loop.
     """)
+
+    mo.accordion({
+        "How I Know These Numbers Are Right": verification_details
+    })
     return
 
 
