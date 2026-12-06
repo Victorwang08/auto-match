@@ -1,6 +1,6 @@
 # AutoMatch
 
-## The Plan
+## 1. The Plan
 
 AutoMatch will help used-car buyers decide which makes, models, and model years to consider. I will ask my friend, an Instacart driver who regularly looks for cars and is outside both Babson and this course, to test the app.
 
@@ -12,18 +12,94 @@ I will design two database tables. The vehicle_models table will store brands an
 
 The AI step will use the provided OpenRouter key to extract the preferences users actually mention. Unspecified preferences will remain unrestricted. Python will validate the extracted conditions before passing them to SQL as parameters, allowing users to explore suitable models through ordinary language.
 
+## 2. How to use it
 
-## How to use it
-
-AutoMatch is currently under development. Once the app is available, enter your budget and any vehicle preferences (preferred brands, body type, model year, or mileage, etc.) in a sentence. 
+Describe the used car you are looking for in your own words.
+You can include your budget, preferred brands, body type,
+minimum model year, and maximum mileage.
 
 AutoMatch will suggest matching models and years, with average asking prices and mileage, presented in a table and comparison chart.
 
 The results will give you an idea about what car you should consider and offer a more specific direction for your market research.
 
+If you specify a budget, you can also adjust the budget slider to explore additional options.
 
+## 3. The person who tried it
 
-## The verification question
+I asked my friend, an Instacart driver outside Babson who
+frequently researches used cars, to try AutoMatch.
+
+He had recently purchased a car and wanted to know whether
+he had paid a reasonable price. He used AutoMatch to compare
+his purchase price with the average asking prices of similar
+vehicles.
+
+He liked the app and found it useful for evaluating his
+recent purchase and researching future vehicle options.
+
+## 4. How I know these numbers are right
+
+I checked the average asking price of a 2021 BMW 330 sedan
+listed at $35,000 or less.
+
+My SQL query joined the listings and vehicle_models tables
+and calculated the average asking price. I then independently
+read the cleaned Parquet file and used a Python loop to select
+the matching records, add their prices, and divide the total
+by the number of qualifying listings.
+
+Both methods returned the same record count and the same
+average price rounded to the nearest dollar.
+
+The verification runs in the notebook and displays a Passed
+or Failed result inside an expandable section.
+
+[View the verification code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L605-L690)
+
+## 5. Your SQL join and your AI step
+
+### SQL Join
+
+My database contains two tables. The vehicle_models table
+stores 1,727 unique make and model combinations, while the
+listings table contains 850,669 cleaned used-car listings.
+
+I joined these tables using model_id so that each listing
+can be associated with its vehicle make and model.
+
+The SQL query applies the user's preferences and groups
+the matching listings by make, model, and model year.
+It calculates the average asking price and mileage
+for each group.
+
+I verified that the join preserved all 850,669 listings
+without introducing duplicate listing IDs.
+
+[View the SQL query](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L303-L342)
+
+### AI Step
+
+AutoMatch uses an AI model through OpenRouter to extract
+vehicle preferences from a user's natural language request.
+
+The model identifies preferred brands, body type, minimum
+model year, maximum price, and maximum mileage. Preferences
+that the user leaves unspecified remain unrestricted.
+
+Python validates the extracted values before passing them
+to the SQL query as parameters.
+
+This allows users to describe their needs naturally without
+having to complete a detailed search form or understand
+database queries.
+
+All prices and mileage calculations come from the database.
+
+[View the AI step](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L104-L185)
+
+[View the validation code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L204-L263)
+
+## 6. The verification question
 
 The AI-generated SQL query originally used LIMIT 10 to
 display the ten most affordable matching model-year
@@ -37,7 +113,36 @@ display only the first ten results in the main table.
 
 For BMW sedans from 2021 or newer, a $35,000 budget
 returned 42 model-year combinations, while a $40,000
-budget returned 53. Comparing only the first ten results
-identified one apparent addition, while comparing the
-complete results identified 11 genuinely additional
-options.
+budget returned 53.
+
+Comparing only the first ten results identified one
+apparent addition, while comparing the complete results
+identified 11 genuinely additional options.
+
+[Original SQL query](https://github.com/Victorwang08/auto-match/blob/6ecd70be4c578f03ec82934d8c3b20218986a8a9/app.py#L318)
+
+[Commit containing the correction](https://github.com/Victorwang08/auto-match/commit/62f2256b238d4b0b4641c42f5a64e9660c7615d8)
+
+## 7. Going further
+
+I added an interactive budget comparison feature to help
+buyers decide whether increasing their budget would give
+them meaningful additional choices.
+
+Users can increase their original budget by $1,000 to
+$10,000 while keeping their other preferences unchanged.
+
+The application runs the query again with the increased
+budget and compares the complete sets of matching vehicle
+models and years. It displays the number of additional
+options and a separate table showing those newly accessible
+models, their average asking prices, and their average mileage.
+
+For example, increasing the budget from $35,000 to $40,000
+for BMW sedans from 2021 or newer increased the number of
+matching model-year combinations from 42 to 53.
+
+This feature helps users evaluate whether expanding their
+budget is worthwhile before continuing their vehicle research.
+
+[View the budget comparison code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L466-L592)
