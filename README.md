@@ -14,9 +14,11 @@ The AI step will use the provided OpenRouter key to extract the preferences user
 
 ## 2. How to use it
 
+[Open AutoMatch](https://auto-match-6thz.onrender.com/)
+
 Describe the used car you are looking for in your own words.
-You can include your budget, preferred brands, body type,
-minimum model year, and maximum mileage.
+You can include your budget, preferred brands, specific model,
+body type, model year or year range, and maximum mileage.
 
 AutoMatch will suggest matching models and years, with average asking prices and mileage, presented in a table and comparison chart.
 
@@ -39,6 +41,10 @@ recent purchase and researching future vehicle options.
 
 ## 4. How I know these numbers are right
 
+The dataset was downloaded on December 5, 2026, from
+[KTHESAT's USA Used Car Market dataset](https://huggingface.co/datasets/KTHESAT/usa-used-car-market-cars-com).
+It contains Cars.com listings collected on October 17, 2026.
+
 I checked the average asking price of a 2021 BMW 330 sedan
 listed at $35,000 or less.
 
@@ -54,7 +60,7 @@ average price rounded to the nearest dollar.
 The verification runs in the notebook and displays a Passed
 or Failed result inside an expandable section.
 
-[View the verification code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L605-L690)
+[View the verification code](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L787-L874)
 
 ## 5. Your SQL join and your AI step
 
@@ -75,29 +81,31 @@ for each group.
 I verified that the join preserved all 850,669 listings
 without introducing duplicate listing IDs.
 
-[View the SQL query](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L303-L342)
+[View the SQL query](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L468-L522)
 
 ### AI Step
 
 AutoMatch uses an AI model through OpenRouter to extract
 vehicle preferences from a user's natural language request.
 
-The model identifies preferred brands, body type, minimum
-model year, maximum price, and maximum mileage. Preferences
-that the user leaves unspecified remain unrestricted.
+The model identifies preferred brands, a specific vehicle
+model, body type, model year or year range, maximum price,
+and maximum mileage. Unspecified preferences remain
+unrestricted.
 
-Python validates the extracted values before passing them
-to the SQL query as parameters.
+Python validates the extracted values against the database
+and checks numerical limits before passing them to SQL
+as parameters. The app also warns users when a requested
+preference, such as color, is unsupported.
 
 This allows users to describe their needs naturally without
-having to complete a detailed search form or understand
-database queries.
+completing a detailed search form.
 
-All prices and mileage calculations come from the database.
+All price and mileage calculations come from the database.
 
-[View the AI step](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L104-L185)
+[View the AI step](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L102-L232)
 
-[View the validation code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L204-L263)
+[View the validation code](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L235-L391)
 
 ## 6. The verification question
 
@@ -145,4 +153,4 @@ matching model-year combinations from 42 to 53.
 This feature helps users evaluate whether expanding their
 budget is worthwhile before continuing their vehicle research.
 
-[View the budget comparison code](https://github.com/Victorwang08/auto-match/blob/4986fe7faa941832e9d16af6c955e34ab63d0448/app.py#L466-L592)
+[View the budget comparison code](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L642-L774)
