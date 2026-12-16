@@ -68,7 +68,7 @@ def _(Path, duckdb):
 def _(mo):
     mo.md("""
     # AutoMatch
-    ### Discover which used cars fit your budget.
+    ### Discover which used cars fit your budget and needs.
 
     Describe your ideal car in your own words. AutoMatch
     compares real used-car market data to help you identify
