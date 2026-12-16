@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium")
+app = marimo.App(width="medium", app_title="AutoMatch", css_file="coast.css")
 
 
 @app.cell
@@ -66,26 +66,6 @@ def _(Path, duckdb):
 
 @app.cell
 def _(mo):
-    mo.md("""
-    # AutoMatch
-    ### Discover which used cars fit your budget and needs.
-
-    Describe your ideal car in your own words. AutoMatch
-    compares real used-car market data to help you identify
-    suitable makes, models, and model years.
-
-    **Try something like:**
-
-    *I'm looking for a Toyota or Honda SUV under $25,000,
-    from 2020 or newer, with fewer than 60,000 miles.*
-
-    You can leave out any preferences you don't have.
-    """)
-    return
-
-
-@app.cell
-def _(mo):
     user_request = mo.ui.text_area(
         label="What are you looking for?",
         placeholder="For example, a Toyota or Honda SUV under $25,000 with fewer than 60,000 miles.",
@@ -95,7 +75,23 @@ def _(mo):
         submit_button_label="Find matching models"
     )
 
-    user_request
+    _photo = mo.image("coast.jpg", alt="")
+    mo.Html(f"""
+    <div class="am-intro">
+      <header class="am-hero">
+        <div class="am-photo" aria-hidden="true">{_photo}</div>
+        <div class="am-top"><strong><svg aria-hidden="true" viewBox="0 0 68 54" width="44" height="35" fill="#59f4b4"><path d="M1 52 25 5Q27 1 32 1H42L46 11C31 15 22 31 18 52Z M28 52C29 37 35 22 48 13L67 52H49L45 41H33L31 52Z M36 32H42L40 25Z" fill-rule="evenodd"/><path d="M23 51C24 34 32 19 46 12" fill="none" stroke="#59f4b4" stroke-width="2.6" stroke-dasharray="7 5 5 4 4 3 3 2"/></svg>AutoMatch</strong></div>
+        <h1>Find your next<br>used car<span>.</span></h1>
+        <p>Describe your ideal car in your own words. AutoMatch compares real used-car market data to help you identify suitable makes, models, and model years.</p>
+      </header>
+      <div class="am-search">{user_request}</div>
+      <div class="am-hint">
+        <strong>Try something like:</strong>
+        <p><em>I'm looking for a Toyota or Honda SUV under $25,000, from 2020 or newer, with fewer than 60,000 miles.</em></p>
+        <small>You can leave out any preferences you don't have.</small>
+      </div>
+    </div>
+    """)
     return (user_request,)
 
 
@@ -458,10 +454,17 @@ def _(
             "currently unavailable."
         )
 
-    mo.md(
-        "### Your Search Preferences\n\n"
-        + "  \n".join(preference_summary)
-    )
+    from html import escape as _escape
+
+    _chips = ""
+    _note = ""
+    for _item in preference_summary:
+        _label, _value = _item.strip().split(":** ", 1)
+        if _label == "**Note":
+            _note = f'<p class="am-note"><b>Note:</b> {_escape(_value)}</p>'
+        else:
+            _chips += f'<span ><b>{_escape(_label[2:])}:</b> {_escape(_value)}</span>'
+    mo.Html(f'<div class="am-filters"><b>Your Search Preferences</b>{_chips}</div>{_note}')
     return
 
 
@@ -611,7 +614,7 @@ def _(alt, chart_rows, mo):
     chart = alt.Chart(
         alt.Data(values=chart_rows)
     ).mark_circle(
-        size=130,
+        size=156,
         color="#087E83",
         opacity=0.8
     ).encode(
@@ -634,11 +637,14 @@ def _(alt, chart_rows, mo):
         ]
     ).properties(
         title="Price vs. Mileage",
-        height=320,
+        height=260,
         width="container"
     )
 
-    chart
+    chart.configure_view(stroke=None).configure_axis(
+        domain=False, ticks=False, gridColor="#dfe9ee", labelColor="#485f70",
+        titleColor="#233b4c", labelFontSize=12, titleFontSize=13, titlePadding=14
+    ).configure_title(anchor="start", color="#0a2035", fontSize=19, offset=20)
     return
 
 
@@ -789,7 +795,7 @@ def _():
 
 @app.cell
 def _(all_results, body_type, db, max_mileage, max_price, mo):
-    mo.stop(not all_results)
+    mo.stop(mo.app_meta().mode == "run" or not all_results)
     _make, _model, _year, _sql_price, _sql_miles, _sql_count = all_results[0]
 
     _rows = db.execute("""

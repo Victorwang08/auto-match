@@ -64,7 +64,7 @@ The verification runs in the marimo notebook in edit mode.
 The results are displayed in an expandable section for
 review without cluttering the public user interface.
 
-[View the verification code](https://github.com/Victorwang08/auto-match/blob/main/app.py#L790-L851)
+[View the verification code](https://github.com/Victorwang08/auto-match/blob/main/app.py#L796-L857)
 
 ## 5. Your SQL join and your AI step
 
@@ -85,7 +85,7 @@ for each group.
 I verified that the join preserved all 850,669 listings
 without introducing duplicate listing IDs.
 
-[View the SQL query](https://github.com/Victorwang08/auto-match/blob/main/app.py#L468-L525)
+[View the SQL query](https://github.com/Victorwang08/auto-match/blob/main/app.py#L471-L528)
 
 ### AI Step
 
@@ -157,4 +157,4 @@ matching model-year combinations from 42 to 53.
 This feature helps users evaluate whether expanding their
 budget is worthwhile before continuing their vehicle research.
 
-[View the budget comparison code](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L642-L774)
+[View the budget comparison code](https://github.com/Victorwang08/auto-match/blob/main/app.py#L651-L782)

@@ -1,0 +1,115 @@
+/* AutoMatch — coastal theme */
+.am-hero,.am-filters,.am-heading,.am-source,.am-hint,.am-note,.am-search {
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:#091d30;
+}
+.mathjax_ignore:has(.am-hero) {background:#f1f6f9}
+.mathjax_ignore:has(.am-hero) .m-auto:has(.am-hero){max-width:1200px}
+.am-hero {
+  background:#062333;position:relative;overflow:hidden;isolation:isolate;
+  color:white; padding:32px 5% 82px;min-height:clamp(340px,27vw,400px);box-sizing:border-box;
+  display:flex;flex-direction:column;justify-content:center;border-radius:20px;
+}
+.am-top,.am-heading {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.am-top strong {font-size:25px;letter-spacing:-1px;color:white;font-weight:800}
+.am-top span {display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;text-shadow:0 1px 6px #061524}
+.am-hero h1 {font:800 clamp(40px,4.6vw,68px)/.98 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.055em;margin:36px 0 15px;color:white}
+.am-hero h1 span {color:#58f7b6}
+.am-hero p {font-size:clamp(16px,1.36vw,20px);line-height:1.4;max-width:54%;margin:0;color:#f3f8fc}
+.am-search {position:relative;margin:-42px 4% 8px;z-index:2;background:white;border-radius:18px;box-shadow:0 10px 32px #082a411c,0 2px 6px #082a410a}
+.am-search:focus-within {outline:2px solid #119578}
+:host(marimo-form) form>div {display:flex!important;flex-direction:row!important;align-items:center;padding:12px 14px 12px 24px!important;gap:12px!important;border:0!important;background:white!important;box-shadow:none!important;border-radius:18px!important}
+:host(marimo-form) form>div>div:first-child{flex:1;min-width:0}
+:host(marimo-form) form>div>div:last-child{width:auto!important;flex:none}
+:host(marimo-form) form button[type=submit] {height:56px!important;border:0!important;box-shadow:none!important;border-radius:11px!important;background:#59f4b4!important;color:#031d2a!important;font:700 17px -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;padding:0 25px!important}
+:host(marimo-form) form button[type=submit]:after {content:'→';font-size:24px;margin-left:8px}
+:host(marimo-form) form button[type=submit]:hover {background:#34e6a0!important}
+:host(marimo-text-area) .relative {width:100%;padding-left:37px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23091d30' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") left center no-repeat}
+:host(marimo-text-area) textarea {font:600 18px/24px -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;color:#0c2134!important;background:white!important;height:56px!important;min-height:56px!important;box-shadow:none!important;border:0!important;padding:4px!important;resize:vertical}
+:host(marimo-text-area) textarea::placeholder {font-weight:400;font-size:16px;color:#5d7180}
+.am-hint {margin:20px 4%;font-size:18px}
+.am-hint p{margin:10px 0;line-height:1.55;color:#374f62}
+.am-hint small,.am-source,.am-heading span {color:#506477}
+.am-filters {display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;margin:5px 0 14px}
+.am-filters b{margin-right:6px;font-size:17px}
+.am-filters span {padding:6px 14px;border-radius:9px;font-weight:600;background:#ccede8;color:#103e42}
+.am-note{padding:10px 16px;border-left:3px solid #dd9c3e;background:#fff7e6}
+.am-heading {flex-wrap:wrap;margin:8px 0}
+.am-heading h2 {font:780 clamp(27px,3vw,40px)/1.15 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.04em;margin:0;color:#081e32}
+.am-heading span {font-size:16px}
+.am-source{font-size:14px;line-height:1.65;padding:6px 0 18px}
+.am-source a {color:#00786e;text-decoration:underline}
+.output:has(marimo-table),.output:has(.vega-embed) {background:white;border:1px solid #d6e1e6;border-radius:16px;padding:14px;box-shadow:0 4px 14px #06243805}
+:host(marimo-table) table :is(td,th){font:500 15px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;padding:11px!important;color:#10283a!important}
+:host(marimo-table) table th{background:#eff6f7!important}
+@media(max-width:760px){
+ .am-hero {padding:20px 6% 62px;min-height:315px;background-position:66% center;background:#03192c}
+ .am-top span{font-size:12px;gap:5px}
+ .am-top strong{font-size:20px}
+ .am-hero p{max-width:75%;font-size:15px}
+ .am-hero h1{font-size:36px!important}
+ .am-search{margin:-28px 3% 8px}
+ :host(marimo-form) form>div{flex-direction:column!important;align-items:stretch;padding:12px!important}
+ :host(marimo-form) form button[type=submit]{width:100%!important;height:46px!important}
+ :host(marimo-text-area) textarea{font-size:16px!important;line-height:20px!important;padding:6px 2px!important;height:76px!important}
+ .am-filters{gap:6px;font-size:13px}
+ .am-filters span{padding:5px 9px}
+ .am-heading span{font-size:14px}
+}
+.am-photo,.am-photo:after,.am-photo img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 50%;margin:0!important}
+.am-photo{z-index:-1}
+.am-photo:after{content:"";background:linear-gradient(90deg,#00152699,transparent 65%)}
+.marimo-cell.published {background:transparent!important}
+.am-hero h1 {margin-top:28px}
+:host(marimo-text-area) textarea {field-sizing:content;height:auto!important;min-height:34px!important;max-height:160px}
+:host(marimo-text-area) .relative {display:flex;align-items:center}
+@media(max-width:760px){
+ .am-photo img{object-position:75% center}
+ .am-photo:after{background:linear-gradient(90deg,#001527df,#00152730),linear-gradient(0deg,#03192c80,transparent)}
+ .am-top {flex-wrap:wrap}
+ .am-hero p{max-width:92%}
+ :host(marimo-text-area) textarea{min-height:62px!important}
+}
+@media(prefers-color-scheme:dark){
+ .mathjax_ignore:has(.am-hero){background:#f1f6f9}
+}
+.published .markdown :is(h2,h3) {font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif!important;font-weight:730!important;letter-spacing:-.032em;color:#0a2035}
+.published .markdown table {background:white;border-radius:12px;font-variant-numeric:tabular-nums}
+.published .markdown table th {background:#e1efef;color:#144646}
+.published .markdown table td {background:white;color:#10283a}
+.published .markdown table :is(td,th) {padding:12px!important}
+:host(marimo-slider) [role=slider] {border-color:#008675!important}
+.am-top span {background:#03223965;padding:6px 10px;border-radius:9px}
+@media(max-width:480px){
+ .am-top span {font-size:11px;padding:4px}
+ .am-top svg {width:15px}
+ .published .markdown table :is(td,th) {padding:6px!important}
+}
+.dark .mathjax_ignore:has(.am-hero) {background:#102233}
+.dark .published :is(.am-heading h2,.am-heading span,.am-filters,.am-hint,.am-hint p,.am-hint small,.am-source,.markdown h2,.markdown h3) {color:#e6f4fb}
+.dark .am-source a{color:#69e9cd}
+:host(marimo-table) .dark table td {background:#172c3a!important;color:#f4f9fc!important}
+.am-intro {position:relative;isolation:isolate}
+.am-intro .am-hero {z-index:0}
+.am-intro .am-photo,.am-intro .am-photo * {pointer-events:none!important;user-select:none;transition:none!important;transform:none!important}
+.am-intro .am-hero h1 {max-width:54%;line-height:1.05!important}
+.am-intro .am-hero p {font-size:17px;max-width:51%}
+.am-intro .am-search {z-index:3}
+.am-hint {font-size:16px;margin:24px 4% 0}
+.am-hint p {margin:4px 0}
+.am-filters>b {width:100%;font-size:21px}
+.am-filters span b {font:inherit;font-weight:600;color:#225259}
+:host(marimo-text-area) .mo-label {color:#193447!important;font-size:14px!important;font-weight:600}
+:host(marimo-text-area) .mo-label * {color:#193447!important}
+@media (max-width:760px) {
+ .am-intro .am-hero h1,.am-intro .am-hero p{max-width:100%}
+ .am-intro .am-hero p{font-size:15px}
+ .am-intro .am-photo:after{background:linear-gradient(90deg,#001527e0,#00152785)}
+ .am-hint {font-size:15px}
+}
+
+.am-top strong {display:inline-flex;align-items:center;gap:10px;font-size:clamp(22px,2.25vw,32px);line-height:1.1}
+.am-top strong svg {width:1.36em;height:1.08em;flex:none}
+@media (min-width:761px) and (max-width:1050px) {
+ .am-intro .am-hero h1{font-size:4.3vw!important}
+}
