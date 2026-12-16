@@ -60,8 +60,9 @@ The verification passes when both methods produce the same
 record count, rounded average asking price and rounded
 average mileage.
 
-Users can view the results in the expandable verification
-section below their search results.
+The verification runs in the marimo notebook in edit mode.
+The results are displayed in an expandable section for
+review without cluttering the public user interface.
 
 [View the verification code](https://github.com/Victorwang08/auto-match/blob/main/app.py#L790-L851)
 
