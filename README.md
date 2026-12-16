@@ -45,22 +45,25 @@ The dataset was downloaded on December 5, 2026, from
 [KTHESAT's USA Used Car Market dataset](https://huggingface.co/datasets/KTHESAT/usa-used-car-market-cars-com).
 It contains Cars.com listings collected on October 17, 2026.
 
-I checked the average asking price of a 2021 BMW 330 sedan
-listed at $35,000 or less.
+AutoMatch automatically verifies the first matching vehicle
+model and year in the original search order.
 
-My SQL query joined the listings and vehicle_models tables
-and calculated the average asking price. I then independently
-read the cleaned Parquet file and used a Python loop to select
-the matching records, add their prices, and divide the total
-by the number of qualifying listings.
+SQL counts the matching listings and calculates their
+average asking price and mileage.
 
-Both methods returned the same record count and the same
-average price rounded to the nearest dollar.
+For the same make, model and year, a Python loop applies
+the remaining search filters to the cleaned Parquet data,
+adds the prices and mileage, and calculates both averages
+independently.
 
-The verification runs in the notebook and displays a Passed
-or Failed result inside an expandable section.
+The verification passes when both methods produce the same
+record count, rounded average asking price and rounded
+average mileage.
 
-[View the verification code](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L787-L874)
+Users can view the results in the expandable verification
+section below their search results.
+
+[View the verification code](https://github.com/Victorwang08/auto-match/blob/main/app.py#L790-L851)
 
 ## 5. Your SQL join and your AI step
 
@@ -81,7 +84,7 @@ for each group.
 I verified that the join preserved all 850,669 listings
 without introducing duplicate listing IDs.
 
-[View the SQL query](https://github.com/Victorwang08/auto-match/blob/4f13b01ef45917443a5c64fb805039139a8e3ddd/app.py#L468-L522)
+[View the SQL query](https://github.com/Victorwang08/auto-match/blob/main/app.py#L468-L525)
 
 ### AI Step
 

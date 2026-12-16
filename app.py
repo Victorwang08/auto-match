@@ -482,7 +482,8 @@ def _(
             v.model AS Model,
             l.model_year AS Year,
             ROUND(AVG(l.price))::INTEGER AS Average_Price,
-            ROUND(AVG(l.mileage))::INTEGER AS Average_Mileage
+            ROUND(AVG(l.mileage))::INTEGER AS Average_Mileage,
+            COUNT(*) AS listing_count
         FROM listings AS l
         JOIN vehicle_models AS v
             ON l.model_id = v.model_id
@@ -518,7 +519,9 @@ def _(
 
     all_results = db.execute(query, parameters).fetchall()
 
-    results = all_results[:10]
+    results = []
+    for _row in all_results[:10]:
+        results.append(_row[:5])
     return all_results, query, results
 
 
@@ -785,93 +788,67 @@ def _():
 
 
 @app.cell
-def _(db):
-    verification_sql = """
-        SELECT
-            COUNT(*) AS total_records,
-            ROUND(AVG(l.price)) AS average_price
-        FROM listings AS l
-        JOIN vehicle_models AS v
-            ON l.model_id = v.model_id
-        WHERE v.make = ?
-            AND v.model = ?
-            AND l.model_year = ?
-            AND l.body_type = ?
-            AND l.price <= ?
-    """
+def _(all_results, body_type, db, max_mileage, max_price, mo):
+    mo.stop(not all_results)
+    _make, _model, _year, _sql_price, _sql_miles, _sql_count = all_results[0]
 
-    verification_parameters = [
-        "BMW", "330", 2021, "Sedan", 35000
-    ]
+    _rows = db.execute("""
+        SELECT body_type, price, mileage
+        FROM read_parquet('db/data/used_cars.parquet')
+        WHERE make = ? AND model = ? AND model_year = ?
+    """, [_make, _model, _year]).fetchall()
 
-    sql_check = db.execute(
-        verification_sql,
-        verification_parameters
-    ).fetchone()
+    _count = _total_price = _total_miles = 0
 
-    sql_count = sql_check[0]
-    sql_average = sql_check[1]
-    return sql_average, sql_count
+    for _body, _price, _miles in _rows:
+        if body_type is not None and _body != body_type:
+            continue
 
+        if max_price is not None and _price > max_price:
+            continue
 
-@app.cell
-def _(Path, db):
-    verification_file = Path("db/data/used_cars.parquet")
+        if max_mileage is not None and _miles > max_mileage:
+            continue
 
-    verification_data = db.read_parquet(
-        str(verification_file)
-    ).filter(
-        "make = 'BMW'"
-    ).select(
-        "model, model_year, body_type, price"
-    ).fetchall()
+        _count += 1
+        _total_price += _price
+        _total_miles += _miles
 
-    python_total = 0
-    python_count = 0
+    mo.stop(
+        _count == 0,
+        mo.md("**Verification failed. No matching source records.**")
+    )
 
-    for _model, _year, _body, _price in verification_data:
-        if (
-            _model == "330"
-            and _year == 2021
-            and _body == "Sedan"
-            and _price <= 35000
-        ):
-            python_total += _price
-            python_count += 1
+    # Match DuckDB rounding for nonnegative values.
+    _avg_price = (2 * _total_price + _count) // (2 * _count)
+    _avg_miles = (2 * _total_miles + _count) // (2 * _count)
 
-    python_average = round(python_total / python_count)
-    return python_average, python_count
+    _passed = (
+        _count == _sql_count
+        and _avg_price == _sql_price
+        and _avg_miles == _sql_miles
+    )
 
-
-@app.cell
-def _(mo, python_average, python_count, sql_average, sql_count):
-    if sql_average == python_average and sql_count == python_count:
-        verification_status = "Passed"
-    else:
-        verification_status = "Failed"
-
-    verification_details = mo.md(f"""
-    ### Independent Calculation Check
-
-    To verify the accuracy of AutoMatch, I independently
-    calculated the average asking price of a 2021 BMW 330
-    sedan priced at $35,000 or less.
-
-    | Method | Records | Average Asking Price |
-    |---|---:|---:|
-    | SQL | {sql_count:,} | ${sql_average:,.0f} |
-    | Python Loop | {python_count:,} | ${python_average:,.0f} |
-
-    **Verification Status: {verification_status}**
-
-    The Python calculation reads the cleaned dataset directly
-    and independently calculates the average using a loop.
-    """)
+    verification_status = "Passed" if _passed else "Failed"
 
     mo.accordion({
-        "How I Know These Numbers Are Right": verification_details
+        "How I Know These Numbers Are Right": mo.md(f"""
+        ### {_year} {_make} {_model}
+
+        This check covers the first match in the original search order.
+
+        | Method | Listings | Avg. asking price | Avg. miles |
+        |---|---:|---:|---:|
+        | SQL | {_sql_count:,} | ${_sql_price:,} | {_sql_miles:,} |
+        | Python Loop | {_count:,} | ${_avg_price:,} | {_avg_miles:,} |
+
+        **Verification Status: {verification_status}**
+
+        Python independently recalculates both averages
+        from the cleaned dataset using your search filters.
+        """)
     })
-    return
+    return (verification_status,)
 
 
 @app.cell
